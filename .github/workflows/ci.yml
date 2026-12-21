@@ -32,7 +32,7 @@ jobs:
         run: make CC="${{ matrix.cc }}" sanitize
 
   cross-qemu:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Install cross compilers and QEMU user-mode

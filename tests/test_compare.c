@@ -241,6 +241,28 @@ static void test_validation(void)
     cabi_json_free(b);
 }
 
+static char *capture_compare_text(const cabi_diff_report *report,
+                                  const cabi_json *baseline,
+                                  const cabi_json *candidate)
+{
+    FILE *fp = tmpfile();
+    long size;
+    char *buf;
+
+    assert(fp != NULL);
+    cabi_compare_render_text(report, baseline, candidate, fp);
+    assert(fflush(fp) == 0);
+    assert(fseek(fp, 0L, SEEK_END) == 0);
+    size = ftell(fp);
+    assert(size >= 0);
+    rewind(fp);
+    buf = cabi_xmalloc((size_t)size + 1);
+    assert(fread(buf, 1, (size_t)size, fp) == (size_t)size);
+    buf[size] = '\0';
+    assert(fclose(fp) == 0);
+    return buf;
+}
+
 static void test_render(void)
 {
     cabi_json *a = base_profile();
@@ -258,22 +280,14 @@ static void test_render(void)
                          cabi_json_int(65536));
     assert(cabi_compare_profiles(a, b, 0, &r, &error));
 
-    {
-        char *buf = NULL;
-        size_t len = 0;
-        FILE *fp = open_memstream(&buf, &len);
-        assert(fp != NULL);
-        cabi_compare_render_text(&r, a, b, fp);
-        fclose(fp);
-        text = buf;
-        assert(strstr(text, "baseline : x86_64 / Linux / GCC test") != NULL);
-        assert(strstr(text, "candidate: x86_64 / Linux / GCC test") != NULL);
-        assert(strstr(text, "[breaking] types.char.signed") != NULL);
-        assert(strstr(text, "[portability] environment.page_size") != NULL);
-        assert(strstr(text, "Summary: 1 breaking, 1 portability, 0 "
-                            "informational (2 total)") != NULL);
-        free(text);
-    }
+    text = capture_compare_text(&r, a, b);
+    assert(strstr(text, "baseline : x86_64 / Linux / GCC test") != NULL);
+    assert(strstr(text, "candidate: x86_64 / Linux / GCC test") != NULL);
+    assert(strstr(text, "[breaking] types.char.signed") != NULL);
+    assert(strstr(text, "[portability] environment.page_size") != NULL);
+    assert(strstr(text, "Summary: 1 breaking, 1 portability, 0 "
+                        "informational (2 total)") != NULL);
+    free(text);
 
     json = cabi_compare_render_json(&r, a, b, "breaking", 0);
     assert(strstr(json, "\"compatible\": false") != NULL);

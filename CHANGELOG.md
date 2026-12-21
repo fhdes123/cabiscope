@@ -9,6 +9,10 @@ of the public interface.
   contract header on each remote host before returning the JSON profile.
 - Corrected the farm plan's secondary host list against the live machine table;
   unreachable or reassigned hosts are no longer listed as current targets.
+- Tests now capture the comparison text through standard `tmpfile()` instead of
+  POSIX `open_memstream()`, fixing the macOS CI build.
+- Pinned the QEMU cross-check job to Ubuntu 24.04 so the documented package set
+  remains installable.
 
 ## 0.1.0 - 2026-12-21
 
