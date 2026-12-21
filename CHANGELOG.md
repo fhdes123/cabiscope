@@ -3,6 +3,13 @@
 All notable changes are documented here. The profile schema identifier is part
 of the public interface.
 
+## Unreleased
+
+- `scripts/collect-farm.sh` now also generates, compiles and runs a C11
+  contract header on each remote host before returning the JSON profile.
+- Corrected the farm plan's secondary host list against the live machine table;
+  unreachable or reassigned hosts are no longer listed as current targets.
+
 ## 0.1.0 - 2026-12-21
 
 Initial public release.

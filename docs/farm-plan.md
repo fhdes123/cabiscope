@@ -71,19 +71,23 @@ signedness)?
 |---|---|---|---|
 | cfarm191, cfarm192 | s390x | Debian 13, Ubuntu 26.04 | Big-endian IBM Z: `long double` (binary128), `va_list`, atomics, generated header, test suite |
 | cfarm202 | sparc64 | Debian | Strict-alignment big-endian SPARC64; compile, probe, header check |
-| cfarm230, cfarm231 | mips64 | Debian / OpenBSD | Big-endian MIPS64; mips64 has ~1 GiB RAM, so one low-impact build only |
-| cfarm92–cfarm95 | riscv64 | Debian/Ubuntu/Alpine | RISC-V LP64 toolchain; skip unreachable hosts rather than retrying aggressively |
+| cfarm230, cfarm231 | mips64 | Debian 10, OpenBSD 7.8 | Big-endian MIPS64; mips64 has limited RAM, so one low-impact build only |
+| cfarm94, cfarm95 | riscv64 | Alpine, Debian | RISC-V LP64 toolchains (glibc and musl); cfarm92/93 were unreachable, so do not retry them in a loop |
 | cfarm400, cfarm401 | loongarch64 | Debian | LoongArch LP64 toolchain and header check |
-| cfarm103, cfarm104 | aarch64 | macOS (M1, 16 KiB pages) | Darwin ABI, `va_list`, `long double`, 16 KiB page reporting |
+| cfarm427–cfarm429, cfarm240 | aarch64 | FreeBSD, NetBSD, OpenBSD, CheriBSD | libc/OS differences at a fixed architecture; Morello only after the baseline works |
 | cfarm119 | ppc64 | AIX 7.3 | AIX compiler/headers, `build.sh` portability, C11 atomics availability |
-| cfarm210, cfarm211, cfarm216 | sparc64 | Solaris 10/11 | Solaris `long double`, `va_list`, link/compile assumptions |
+| cfarm216, cfarm215 | sparc64 / i386 | Solaris 11.4 | Solaris `long double`, `va_list`, link/compile assumptions; cfarm210/211 were unreachable and are deferred |
 | cfarm431, cfarm432 | x86_64/i386 | GNU/Hurd | Experimental OS; light single run, expect and document limitations |
-| cfarm424–cfarm429 | aarch64 | FreeBSD, NetBSD, OpenBSD, DragonFly | libc/OS differences at a fixed architecture |
+| cfarm152, cfarm220, cfarm430 | x86_64 / amd64 | DragonFly, OpenBSD, FreeBSD | x86 OS/libc differences with a familiar CPU baseline |
 | cfarm26, cfarm27 | i386 | Debian, Alpine | 32-bit `ILP32` profiles and 32-bit page-size/ABI data |
 
 Additional hosts may be added when their architecture or OS adds a dimension
 not already covered. Hosts that are unreachable or have an incompatible
 toolchain are recorded as unavailable, not treated as a failure of the farm.
+
+The macOS host `cfarm104` was marked unreachable on 2026-12-21 and `cfarm103`
+was listed as Debian aarch64 on that date, so neither is in the first round.
+Re-check the public machine list before scheduling: availability and OSes change.
 
 ## Expected technical outcomes
 

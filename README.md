@@ -148,10 +148,11 @@ scripts/collect-farm.sh cfarm435 cfarm191 cfarm202
 ```
 
 The script sends only project sources, builds in a temporary directory under
-the remote `/tmp`, runs `probe`, retrieves JSON, and deletes the remote
-directory. It does not install packages, write to your home directory, leave
-cron jobs or keep a daemon running. Host aliases from `~/.ssh/config` handle
-non-standard ports and usernames.
+the remote `/tmp`, runs `probe`, generates a C11 contract header, compiles and
+runs a tiny consumer of that header with `-Werror`, retrieves JSON, and deletes
+the remote directory. It does not install packages, write to your home
+directory, leave cron jobs or keep a daemon running. Host aliases from
+`~/.ssh/config` handle non-standard ports and usernames.
 
 For a quick native check without logs, build and run the two JSON commands
 manually:

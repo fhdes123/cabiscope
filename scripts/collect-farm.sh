@@ -5,7 +5,8 @@
 # Each argument is an ssh destination, e.g. cfarm435, user@cfarm191, or a
 # Host alias from ~/.ssh/config. The script uploads a source tarball to a
 # temporary directory under /tmp, builds with the remote C compiler, runs
-# `cabiscope probe`, copies the JSON back, and removes the remote directory.
+# `cabiscope probe`, generates and compiles a tiny C11 contract header, copies
+# the JSON back, and removes the remote directory.
 # It does not install anything, write to your remote home, or leave cron jobs.
 #
 # Usage: scripts/collect-farm.sh [--src DIR] [--out DIR] [--] HOST...
@@ -77,8 +78,17 @@ d=$(mktemp -d "${TMPDIR:-/tmp}/cabiscope.XXXXXX")
 trap "rm -rf \"\$d\"" EXIT HUP INT TERM
 tar -xzf - -C "$d"
 cd "$d"
-sh build.sh cc ./cabiscope >&2
-./cabiscope probe'
+if command -v cc >/dev/null 2>&1; then c=cc
+elif command -v gcc >/dev/null 2>&1; then c=gcc
+elif command -v clang >/dev/null 2>&1; then c=clang
+else echo "no C compiler found" >&2; exit 127; fi
+sh build.sh "$c" ./cabiscope >&2
+./cabiscope probe -o profile.json
+./cabiscope emit profile.json > contract.h
+printf "#include \"contract.h\"\nint main(void) { return 0; }\n" > contract_test.c
+"$c" -std=c11 -Wall -Wextra -Wpedantic -Werror contract_test.c -o contract_test >&2
+./contract_test
+cat profile.json'
 
 status=0
 collected=
