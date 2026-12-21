@@ -1,0 +1,173 @@
+.TH CABISCOPE 1 "2026-12-21" "cabiscope 0.1.0" "User Commands"
+.SH NAME
+cabiscope \- measure, compare and enforce C ABI contracts across targets
+.SH SYNOPSIS
+.B cabiscope probe
+.RB [ \-\-compact ]
+.RB [ \-o
+.IR FILE ]
+.br
+.B cabiscope compare
+.RB [ \-\-format
+.BR text | json ]
+.RB [ \-\-fail-on
+.BR breaking | portability | info | none ]
+.RB [ \-\-ignore-environment ]
+.I BASELINE CANDIDATE
+.br
+.B cabiscope emit
+.I PROFILE
+.br
+.B cabiscope matrix
+.RB [ \-\-format
+.BR markdown | csv ]
+.I PROFILE ...
+.br
+.B cabiscope version
+.br
+.B cabiscope help
+.SH DESCRIPTION
+.B cabiscope
+collects facts about a C implementation by compiling and running a probe on the
+target, writes them as a deterministic JSON profile, and compares profiles or
+turns one into a generated C11 header of
+.BR _Static_assert
+checks.
+It is intended for porting C software between architectures, operating systems,
+C libraries and compiler versions.
+.PP
+A profile records type sizes, alignments and signedness, floating-point
+formats and byte patterns, bit-field behaviour, sample struct layouts,
+.IR va_list ,
+page size, POSIX level, atomic properties, and OS scalar widths.
+.SH COMMANDS
+.TP
+.B probe
+Run the native probe and print a
+.B cabiscope.profile.v1
+JSON document to standard output.
+.TP
+.B compare
+Compare two profiles and report each differing fact with an impact level.
+.TP
+.B emit
+Generate a C11 contract header from a profile.
+.TP
+.B matrix
+Print a Markdown or CSV summary of several profiles.
+.TP
+.B version
+Print the program version and profile schema identifier.
+.TP
+.B help
+Print a short usage message.
+.SH OPTIONS
+.SS probe
+.TP
+.B \-\-compact
+Emit a single-line JSON document instead of indented output.
+.TP
+.BR \-o ", " \-\-output " " FILE
+Write to
+.IR FILE .
+A file name of
+.B \-
+means standard output, which is the default.
+.SS compare
+.TP
+.BR \-\-format " " text|json
+Select human-readable text (default) or a machine-readable
+.B cabiscope.diff.v1
+document.
+.TP
+.BR \-\-fail-on " " breaking|portability|info|none
+Set the strictest difference class that causes exit status 1.
+.B breaking
+is the default.
+.B portability
+also fails on page size, POSIX level, atomic lock-freedom and unknown facts.
+.B info
+fails on any reported difference, including target metadata.
+.B none
+always exits 0 after a successful comparison.
+.TP
+.B \-\-ignore-environment
+Skip all
+.B environment.*
+facts (page size, POSIX level, OS scalar widths, atomics).
+.SS matrix
+.TP
+.BR \-\-format " " markdown|csv
+Select a Markdown table (default) or CSV.
+.SH EXIT STATUS
+.TP
+.B 0
+Success, or a comparison within the selected failure policy.
+.TP
+.B 1
+At least one difference violated the selected
+.B \-\-fail-on
+policy.
+.TP
+.B 2
+Usage error, I/O error, invalid JSON, invalid profile, or generation failure.
+.SH IMPACT LEVELS
+.TP
+.B breaking
+May change object layout, calling conventions, variadic calls, FFI, binary data
+or scalar semantics.
+.TP
+.B portability
+The ABI can remain valid, but assumptions in the program need review.
+.TP
+.B info
+Target metadata only.
+.PP
+Unknown future facts are classified as
+.BR portability .
+.SH EXAMPLES
+Collect a profile and compare two machines:
+.PP
+.RS 4
+.EX
+cabiscope probe \-o host.json
+cabiscope compare baseline.json host.json
+cabiscope compare \-\-format json \-\-fail-on portability old.json new.json
+.ED
+.RE
+.PP
+Generate and use a compile-time contract:
+.PP
+.RS 4
+.EX
+cabiscope emit baseline.json > cabiscope_contract.h
+cc \-std=c11 app.c \-o app
+.ED
+.RE
+.PP
+Create a cross-architecture table:
+.PP
+.RS 4
+.EX
+cabiscope matrix results/*.json
+cabiscope matrix \-\-format csv results/*.json > matrix.csv
+.ED
+.RE
+.SH LIMITATIONS
+The generated header covers compile-time facts only.
+Byte order, raw floating-point bytes, bit-field probe bytes, page size,
+.BR time_t ,
+and
+.B off_t
+are compared at run time by
+.BR compare .
+C++ ABIs, DWARF, exceptions and calling-convention details are outside the
+scope of this tool.
+.PP
+Profiles use a restricted JSON subset: no floating-point numbers, no duplicate
+object keys, nesting up to 64 levels.
+.SH SEE ALSO
+Full documentation and the farm verification plan are in the source
+repository under
+.IR docs/.
+

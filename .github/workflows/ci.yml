@@ -1,0 +1,55 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            cc: gcc
+            sanitize: true
+          - os: ubuntu-latest
+            cc: clang
+            sanitize: true
+          - os: macos-latest
+            cc: clang
+            sanitize: false
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test
+        run: make CC="${{ matrix.cc }}" check
+      - name: AddressSanitizer and UndefinedBehaviorSanitizer
+        if: matrix.sanitize
+        run: make CC="${{ matrix.cc }}" sanitize
+
+  cross-qemu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install cross compilers and QEMU user-mode
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            qemu-user gcc-aarch64-linux-gnu gcc-powerpc64le-linux-gnu \
+            gcc-powerpc64-linux-gnu gcc-s390x-linux-gnu \
+            gcc-riscv64-linux-gnu gcc-sparc64-linux-gnu \
+            gcc-mips64-linux-gnuabi64
+      - name: Cross compile, run, emit and compile contracts
+        run: scripts/cross-check.sh results/cross
+      - name: Upload emulated matrix
+        uses: actions/upload-artifact@v4
+        with:
+          name: qemu-matrix
+          path: |
+            results/cross/matrix.md
+            results/cross/matrix.csv
+            results/cross/*.json

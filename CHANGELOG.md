@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes are documented here. The profile schema identifier is part
+of the public interface.
+
+## 0.1.0 - 2026-12-21
+
+Initial public release.
+
+- `cabiscope probe`: deterministic C11/POSIX native ABI collector covering 25
+  types, three floating-point formats, bit-field behaviour, two sample struct
+  layouts, `va_list`, OS scalar widths, page size, POSIX level and atomic
+  properties.
+- `cabiscope compare`: text and JSON reports with breaking / portability / info
+  classification, configurable failure policy and environment filtering.
+- `cabiscope emit`: generate a C11 contract header with `_Static_assert` checks
+  for sizes, alignments, selected signedness, `<float.h>` characteristics,
+  checked layouts, `va_list` and atomic properties.
+- `cabiscope matrix`: Markdown and CSV summaries across multiple profiles.
+- Strict, dependency-free JSON parser/writer with line/column diagnostics and
+  explicit rejection of floats, duplicate keys and malformed Unicode escapes.
+- JSON Schema for `cabiscope.profile.v1`.
+- `build.sh` for systems without GNU make; `scripts/collect-farm.sh` for
+  temporary-directory collection over SSH; `scripts/cross-check.sh` for
+  cross-compiler/QEMU development checks.
+- Unit, CLI, sanitizer, negative compile and eight-target QEMU cross-checks.
+- Documentation: design notes, manual page, and a native GCC Compile Farm
+  verification plan with controlled POWER9 endianness/page-size experiments.

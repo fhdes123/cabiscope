@@ -1,0 +1,258 @@
+{
+  "schema": "cabiscope.profile.v1",
+  "generator": {
+    "name": "cabiscope",
+    "version": "0.1.0"
+  },
+  "target": {
+    "architecture": "sparc64",
+    "os": "Linux",
+    "compiler": "GCC 13.3.0",
+    "data_model": "LP64",
+    "pointer_bits": 64,
+    "c_standard": "201112"
+  },
+  "language": {
+    "byte_order": "big",
+    "plain_int_bitfield_signed": true,
+    "bitfield_probe_hex": "12123456"
+  },
+  "types": {
+    "bool": {
+      "size": 1,
+      "align": 1,
+      "signed": false
+    },
+    "char": {
+      "size": 1,
+      "align": 1,
+      "signed": true
+    },
+    "signed_char": {
+      "size": 1,
+      "align": 1,
+      "signed": true
+    },
+    "unsigned_char": {
+      "size": 1,
+      "align": 1,
+      "signed": false
+    },
+    "short": {
+      "size": 2,
+      "align": 2,
+      "signed": true
+    },
+    "unsigned_short": {
+      "size": 2,
+      "align": 2,
+      "signed": false
+    },
+    "int": {
+      "size": 4,
+      "align": 4,
+      "signed": true
+    },
+    "unsigned_int": {
+      "size": 4,
+      "align": 4,
+      "signed": false
+    },
+    "long": {
+      "size": 8,
+      "align": 8,
+      "signed": true
+    },
+    "unsigned_long": {
+      "size": 8,
+      "align": 8,
+      "signed": false
+    },
+    "long_long": {
+      "size": 8,
+      "align": 8,
+      "signed": true
+    },
+    "unsigned_long_long": {
+      "size": 8,
+      "align": 8,
+      "signed": false
+    },
+    "float": {
+      "size": 4,
+      "align": 4,
+      "signed": true
+    },
+    "double": {
+      "size": 8,
+      "align": 8,
+      "signed": true
+    },
+    "long_double": {
+      "size": 16,
+      "align": 16,
+      "signed": true
+    },
+    "void_pointer": {
+      "size": 8,
+      "align": 8,
+      "signed": false
+    },
+    "function_pointer": {
+      "size": 8,
+      "align": 8,
+      "signed": false
+    },
+    "size_t": {
+      "size": 8,
+      "align": 8,
+      "signed": false
+    },
+    "ptrdiff_t": {
+      "size": 8,
+      "align": 8,
+      "signed": true
+    },
+    "intptr_t": {
+      "size": 8,
+      "align": 8,
+      "signed": true
+    },
+    "uintptr_t": {
+      "size": 8,
+      "align": 8,
+      "signed": false
+    },
+    "wchar_t": {
+      "size": 4,
+      "align": 4,
+      "signed": true
+    },
+    "max_align_t": {
+      "size": 32,
+      "align": 16,
+      "signed": false
+    },
+    "enum_pos": {
+      "size": 4,
+      "align": 4,
+      "signed": false
+    },
+    "enum_neg": {
+      "size": 4,
+      "align": 4,
+      "signed": true
+    }
+  },
+  "floating": {
+    "float": {
+      "radix": 2,
+      "digits": 24,
+      "min_exponent": -125,
+      "max_exponent": 128,
+      "decimal_digits": 6,
+      "encoding": "ieee754-binary32",
+      "one_hex": "3f800000",
+      "minus_two_hex": "c0000000"
+    },
+    "double": {
+      "radix": 2,
+      "digits": 53,
+      "min_exponent": -1021,
+      "max_exponent": 1024,
+      "decimal_digits": 15,
+      "encoding": "ieee754-binary64",
+      "one_hex": "3ff0000000000000",
+      "minus_two_hex": "c000000000000000"
+    },
+    "long_double": {
+      "radix": 2,
+      "digits": 113,
+      "min_exponent": -16381,
+      "max_exponent": 16384,
+      "decimal_digits": 33,
+      "encoding": "ieee754-binary128",
+      "one_hex": "3fff0000000000000000000000000000",
+      "minus_two_hex": "c0000000000000000000000000000000"
+    }
+  },
+  "layouts": {
+    "mixed": {
+      "size": 48,
+      "align": 16,
+      "fields": {
+        "c": {
+          "offset": 0,
+          "size": 1
+        },
+        "s": {
+          "offset": 2,
+          "size": 2
+        },
+        "i": {
+          "offset": 4,
+          "size": 4
+        },
+        "l": {
+          "offset": 8,
+          "size": 8
+        },
+        "d": {
+          "offset": 16,
+          "size": 8
+        },
+        "p": {
+          "offset": 24,
+          "size": 8
+        },
+        "ld": {
+          "offset": 32,
+          "size": 16
+        }
+      }
+    },
+    "tail": {
+      "size": 24,
+      "align": 8,
+      "fields": {
+        "a": {
+          "offset": 0,
+          "size": 1
+        },
+        "b": {
+          "offset": 8,
+          "size": 8
+        },
+        "c": {
+          "offset": 16,
+          "size": 1
+        }
+      }
+    }
+  },
+  "environment": {
+    "size_t_bits": 64,
+    "long_bits": 64,
+    "va_list_size": 8,
+    "va_list_align": 8,
+    "time_t_size": 8,
+    "time_t_signed": true,
+    "off_t_size": 8,
+    "page_size": 8192,
+    "posix_version": 200809,
+    "atomic_lock_free": {
+      "bool": "always",
+      "int": "always",
+      "long": "always",
+      "long_long": "always",
+      "pointer": "always"
+    },
+    "atomic_size": {
+      "bool": 1,
+      "int": 4,
+      "long": 8,
+      "long_long": 8,
+      "pointer": 8
+    }
+  }
+}

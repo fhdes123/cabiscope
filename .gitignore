@@ -1,0 +1,6 @@
+/build/
+/cabiscope
+/results/
+*.o
+*.d
+.DS_Store

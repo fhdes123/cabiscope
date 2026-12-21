@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cabiscope:schema:profile:v1",
+  "title": "CABI Lens profile, schema version 1",
+  "description": "Facts measured by cabiscope probe on one target. Additional sections and properties are allowed for forward-compatible extensions; consumers must ignore what they do not understand when comparing, except that unknown facts default to the conservative portability impact.",
+  "type": "object",
+  "required": [
+    "schema",
+    "generator",
+    "target",
+    "language",
+    "types",
+    "floating",
+    "layouts",
+    "environment"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema": {
+      "const": "cabiscope.profile.v1"
+    },
+    "generator": {
+      "type": "object",
+      "required": ["name", "version"],
+      "additionalProperties": true,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "architecture",
+        "os",
+        "compiler",
+        "data_model",
+        "pointer_bits",
+        "c_standard"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "architecture": { "type": "string", "minLength": 1 },
+        "os": { "type": "string", "minLength": 1 },
+        "compiler": { "type": "string", "minLength": 1 },
+        "data_model": {
+          "type": "string",
+          "enum": ["ILP32", "LP64", "LLP64", "ILP64", "other"]
+        },
+        "pointer_bits": { "$ref": "#/$defs/positive" },
+        "c_standard": { "type": "string", "minLength": 1 }
+      }
+    },
+    "language": {
+      "type": "object",
+      "required": [
+        "byte_order",
+        "plain_int_bitfield_signed",
+        "bitfield_probe_hex"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "byte_order": { "enum": ["little", "big"] },
+        "plain_int_bitfield_signed": { "type": "boolean" },
+        "bitfield_probe_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]+$",
+          "minLength": 2
+        }
+      }
+    },
+    "types": {
+      "type": "object",
+      "required": [
+        "bool",
+        "char",
+        "signed_char",
+        "unsigned_char",
+        "short",
+        "unsigned_short",
+        "int",
+        "unsigned_int",
+        "long",
+        "unsigned_long",
+        "long_long",
+        "unsigned_long_long",
+        "float",
+        "double",
+        "long_double",
+        "void_pointer",
+        "function_pointer",
+        "size_t",
+        "ptrdiff_t",
+        "intptr_t",
+        "uintptr_t",
+        "wchar_t",
+        "max_align_t",
+        "enum_pos",
+        "enum_neg"
+      ],
+      "additionalProperties": { "$ref": "#/$defs/type_entry" }
+    },
+    "floating": {
+      "type": "object",
+      "required": ["float", "double", "long_double"],
+      "additionalProperties": { "$ref": "#/$defs/floating_entry" },
+      "properties": {
+        "float": { "$ref": "#/$defs/floating_entry" },
+        "double": { "$ref": "#/$defs/floating_entry" },
+        "long_double": { "$ref": "#/$defs/floating_entry" }
+      }
+    },
+    "layouts": {
+      "type": "object",
+      "required": ["mixed", "tail"],
+      "additionalProperties": { "$ref": "#/$defs/layout_entry" },
+      "properties": {
+        "mixed": {
+          "allOf": [{ "$ref": "#/$defs/layout_entry" }],
+          "required": ["fields"],
+          "properties": {
+            "fields": {
+              "required": ["c", "s", "i", "l", "d", "p", "ld"]
+            }
+          }
+        },
+        "tail": {
+          "allOf": [{ "$ref": "#/$defs/layout_entry" }],
+          "required": ["fields"],
+          "properties": {
+            "fields": { "required": ["a", "b", "c"] }
+          }
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "required": [
+        "size_t_bits",
+        "long_bits",
+        "va_list_size",
+        "va_list_align",
+        "time_t_size",
+        "time_t_signed",
+        "page_size",
+        "atomic_lock_free",
+        "atomic_size"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "size_t_bits": { "$ref": "#/$defs/positive" },
+        "long_bits": { "$ref": "#/$defs/positive" },
+        "va_list_size": { "$ref": "#/$defs/positive" },
+        "va_list_align": { "$ref": "#/$defs/positive" },
+        "time_t_size": { "$ref": "#/$defs/positive" },
+        "time_t_signed": { "type": "boolean" },
+        "off_t_size": { "$ref": "#/$defs/positive" },
+        "page_size": { "$ref": "#/$defs/nonnegative" },
+        "posix_version": { "$ref": "#/$defs/nonnegative" },
+        "atomic_lock_free": {
+          "type": "object",
+          "required": ["bool", "int", "long", "long_long", "pointer"],
+          "additionalProperties": {
+            "enum": ["always", "sometimes", "never"]
+          }
+        },
+        "atomic_size": {
+          "type": "object",
+          "required": ["bool", "int", "long", "long_long", "pointer"],
+          "additionalProperties": { "$ref": "#/$defs/positive" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nonnegative": { "type": "integer", "minimum": 0 },
+    "positive": { "type": "integer", "minimum": 1 },
+    "hex": { "type": "string", "pattern": "^[0-9a-f]*$" },
+    "type_entry": {
+      "type": "object",
+      "required": ["size", "align", "signed"],
+      "additionalProperties": true,
+      "properties": {
+        "size": { "$ref": "#/$defs/positive" },
+        "align": { "$ref": "#/$defs/positive" },
+        "signed": { "type": "boolean" }
+      }
+    },
+    "floating_entry": {
+      "type": "object",
+      "required": [
+        "radix",
+        "digits",
+        "min_exponent",
+        "max_exponent",
+        "decimal_digits",
+        "encoding",
+        "one_hex",
+        "minus_two_hex"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "radix": { "$ref": "#/$defs/positive" },
+        "digits": { "$ref": "#/$defs/positive" },
+        "min_exponent": { "type": "integer" },
+        "max_exponent": { "type": "integer" },
+        "decimal_digits": { "$ref": "#/$defs/positive" },
+        "encoding": {
+          "type": "string",
+          "enum": [
+            "ieee754-binary32",
+            "ieee754-binary64",
+            "ieee754-binary128",
+            "x87-extended80",
+            "ibm-double-double",
+            "unknown"
+          ]
+        },
+        "one_hex": { "$ref": "#/$defs/hex" },
+        "minus_two_hex": { "$ref": "#/$defs/hex" }
+      }
+    },
+    "layout_entry": {
+      "type": "object",
+      "required": ["size", "align", "fields"],
+      "additionalProperties": true,
+      "properties": {
+        "size": { "$ref": "#/$defs/positive" },
+        "align": { "$ref": "#/$defs/positive" },
+        "fields": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/field_entry" }
+        }
+      }
+    },
+    "field_entry": {
+      "type": "object",
+      "required": ["offset", "size"],
+      "additionalProperties": true,
+      "properties": {
+        "offset": { "$ref": "#/$defs/nonnegative" },
+        "size": { "$ref": "#/$defs/positive" }
+      }
+    }
+  }
+}
