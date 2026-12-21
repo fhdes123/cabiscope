@@ -132,9 +132,10 @@ attempt to check facts that C11 has no portable constant expression for:
 The header asserts:
 
 1. `sizeof` and `_Alignof` of every modeled type.
-2. Signedness of `char`, `wchar_t`, signed integer types, `ptrdiff_t`,
-   `intptr_t` and both enum ranges, using an `intmax_t` cast and generated enum
-   definitions with the same ranges.
+2. Signedness of `char`, `wchar_t`, signed integer types, `ptrdiff_t` and
+   `intptr_t` via an `intmax_t` cast, plus enum signedness through
+   `CABISCOPE_CONTRACT_ENUM_IS_SIGNED` and generated enums with the same
+   enumerators.
 3. Floating-point macros from `<float.h>`; the encoding label is printed as a
    comment.
 4. Layout size, alignment and every field offset/size using generated
@@ -142,10 +143,15 @@ The header asserts:
 5. `sizeof`/`_Alignof(va_list)`, `sizeof(_Atomic(T))` and the five
    `ATOMIC_*_LOCK_FREE` macros.
 
-Enum signedness is inferred from the enumerator ranges. For `enum_pos` with
-values `{0,1}`, GCC chooses an unsigned type; for `enum_neg` with `{-1,1}`, a
-signed type. The assertion uses a cast to `intmax_t`, which is well-defined for
-these ranges on every two's-complement target in the farm.
+An enumerated type is compatible with an implementation-chosen integer type.
+The probe and the generated header determine that type's signedness without
+constructing an out-of-range enum value: `_Generic` selects on a valid enum
+object, and an association for each standard signed/unsigned integer type
+reports the signedness. An enum whose compatible type is an unexpected
+extended integer type selects the `-1` default, which fails a static assertion
+instead of being silently misreported. For example, GCC and Clang choose an
+unsigned type for `enum_pos` with values `{0,1}` and a signed type for
+`enum_neg` with `{-1,1}`.
 
 Generated identifiers all use the `cabiscope_contract_` or
 `CABISCOPE_CONTRACT_` prefix. The header is C11-only and says so with `#error`.

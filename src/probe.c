@@ -42,6 +42,25 @@ enum cabi_enum_neg {
     CABI_ENUM_NEG_ONE = 1
 };
 
+/*
+ * An enumerated type is compatible with an implementation-chosen integer
+ * type.  Selecting on the type of a valid enumerator reveals whether that
+ * compatible type is signed; it never converts an out-of-range value to an
+ * enumerated type.  The default result makes an unexpected extended integer
+ * type visible to the static assertions below.
+ */
+#define CABI_ENUM_IS_SIGNED(value) _Generic((value), \
+    char: ((char)-1 < 0), \
+    signed char: 1, short: 1, int: 1, long: 1, long long: 1, \
+    unsigned char: 0, unsigned short: 0, unsigned int: 0, \
+    unsigned long: 0, unsigned long long: 0, \
+    default: -1)
+
+_Static_assert(CABI_ENUM_IS_SIGNED((enum cabi_enum_pos)CABI_ENUM_POS_ZERO) >= 0,
+               "enum_pos uses an unsupported compatible integer type");
+_Static_assert(CABI_ENUM_IS_SIGNED((enum cabi_enum_neg)CABI_ENUM_NEG_ONE) >= 0,
+               "enum_neg uses an unsupported compatible integer type");
+
 typedef void (*cabi_function_pointer)(void);
 
 struct cabi_mixed_layout {
@@ -279,24 +298,16 @@ static const char *lock_free_name(int value)
     return "never";
 }
 
-static int enum_bits_are_signed(uintmax_t bits)
-{
-    /* On two's-complement targets, -1 sign-extends to all ones; the largest
-     * unsigned value of a narrower enum does not. All cfarm targets are
-     * two's-complement, and the emitted C11 assertion uses intmax_t. */
-    return bits > (uintmax_t)INTMAX_MAX;
-}
-
 static int enum_pos_is_signed(void)
 {
-    enum cabi_enum_pos value = (enum cabi_enum_pos)-1;
-    return enum_bits_are_signed((uintmax_t)value);
+    enum cabi_enum_pos value = CABI_ENUM_POS_ZERO;
+    return CABI_ENUM_IS_SIGNED(value);
 }
 
 static int enum_neg_is_signed(void)
 {
-    enum cabi_enum_neg value = (enum cabi_enum_neg)-1;
-    return enum_bits_are_signed((uintmax_t)value);
+    enum cabi_enum_neg value = CABI_ENUM_NEG_ONE;
+    return CABI_ENUM_IS_SIGNED(value);
 }
 
 cabi_json *cabi_collect_profile(void)

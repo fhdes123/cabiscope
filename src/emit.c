@@ -37,8 +37,8 @@ static const type_desc type_table[] = {
     {"uintptr_t", "uintptr_t", 0},
     {"wchar_t", "wchar_t", 1},
     {"max_align_t", "max_align_t", 0},
-    {"enum_pos", "enum cabiscope_contract_enum_pos", 1},
-    {"enum_neg", "enum cabiscope_contract_enum_neg", 1}
+    {"enum_pos", "enum cabiscope_contract_enum_pos", 0},
+    {"enum_neg", "enum cabiscope_contract_enum_neg", 0}
 };
 
 typedef struct {
@@ -160,7 +160,21 @@ static int emit_types(const cabi_json *types, cabi_buf *out, char **error)
                  (long long)align);
         snprintf(msg, sizeof(msg), "_Alignof(%s)", td->name);
         emit_assert(out, expr, msg);
-        if (td->check_signed) {
+        if (strcmp(td->name, "enum_pos") == 0) {
+            snprintf(expr, sizeof(expr),
+                     "CABISCOPE_CONTRACT_ENUM_IS_SIGNED((%s)"
+                     "CABISCOPE_CONTRACT_ENUM_POS_ZERO) == %d",
+                     td->c_type, is_signed ? 1 : 0);
+            snprintf(msg, sizeof(msg), "signedness of %s", td->name);
+            emit_assert(out, expr, msg);
+        } else if (strcmp(td->name, "enum_neg") == 0) {
+            snprintf(expr, sizeof(expr),
+                     "CABISCOPE_CONTRACT_ENUM_IS_SIGNED((%s)"
+                     "CABISCOPE_CONTRACT_ENUM_NEG_ONE) == %d",
+                     td->c_type, is_signed ? 1 : 0);
+            snprintf(msg, sizeof(msg), "signedness of %s", td->name);
+            emit_assert(out, expr, msg);
+        } else if (td->check_signed) {
             snprintf(expr, sizeof(expr),
                      "(((intmax_t)(%s)-1 < 0) ? 1 : 0) == %d", td->c_type,
                      is_signed ? 1 : 0);
@@ -464,6 +478,14 @@ int cabi_emit_header(const cabi_json *profile, cabi_buf *out, char **error)
         "    CABISCOPE_CONTRACT_ENUM_NEG_MINUS_ONE = -1,\n"
         "    CABISCOPE_CONTRACT_ENUM_NEG_ONE = 1\n"
         "};\n"
+        "\n"
+        "/* Reveal an enum's compatible integer type using only valid values. */\n"
+        "#define CABISCOPE_CONTRACT_ENUM_IS_SIGNED(value) _Generic((value), \\\n"
+        "    char: ((char)-1 < 0), \\\n"
+        "    signed char: 1, short: 1, int: 1, long: 1, long long: 1, \\\n"
+        "    unsigned char: 0, unsigned short: 0, unsigned int: 0, \\\n"
+        "    unsigned long: 0, unsigned long long: 0, \\\n"
+        "    default: -1)\n"
         "\n");
 
     if (!emit_types(types, out, error) ||

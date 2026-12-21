@@ -31,6 +31,14 @@ enum cabiscope_contract_enum_neg {
     CABISCOPE_CONTRACT_ENUM_NEG_ONE = 1
 };
 
+/* Reveal an enum's compatible integer type using only valid values. */
+#define CABISCOPE_CONTRACT_ENUM_IS_SIGNED(value) _Generic((value), \
+    char: ((char)-1 < 0), \
+    signed char: 1, short: 1, int: 1, long: 1, long long: 1, \
+    unsigned char: 0, unsigned short: 0, unsigned int: 0, \
+    unsigned long: 0, unsigned long long: 0, \
+    default: -1)
+
 _Static_assert((sizeof(_Bool) == 1), "CABI Lens contract: sizeof(bool)");
 _Static_assert((_Alignof(_Bool) == 1), "CABI Lens contract: _Alignof(bool)");
 _Static_assert((sizeof(char) == 1), "CABI Lens contract: sizeof(char)");
@@ -88,10 +96,10 @@ _Static_assert((sizeof(max_align_t) == 32), "CABI Lens contract: sizeof(max_alig
 _Static_assert((_Alignof(max_align_t) == 16), "CABI Lens contract: _Alignof(max_align_t)");
 _Static_assert((sizeof(enum cabiscope_contract_enum_pos) == 4), "CABI Lens contract: sizeof(enum_pos)");
 _Static_assert((_Alignof(enum cabiscope_contract_enum_pos) == 4), "CABI Lens contract: _Alignof(enum_pos)");
-_Static_assert(((((intmax_t)(enum cabiscope_contract_enum_pos)-1 < 0) ? 1 : 0) == 0), "CABI Lens contract: signedness of enum_pos");
+_Static_assert((CABISCOPE_CONTRACT_ENUM_IS_SIGNED((enum cabiscope_contract_enum_pos)CABISCOPE_CONTRACT_ENUM_POS_ZERO) == 0), "CABI Lens contract: signedness of enum_pos");
 _Static_assert((sizeof(enum cabiscope_contract_enum_neg) == 4), "CABI Lens contract: sizeof(enum_neg)");
 _Static_assert((_Alignof(enum cabiscope_contract_enum_neg) == 4), "CABI Lens contract: _Alignof(enum_neg)");
-_Static_assert(((((intmax_t)(enum cabiscope_contract_enum_neg)-1 < 0) ? 1 : 0) == 1), "CABI Lens contract: signedness of enum_neg");
+_Static_assert((CABISCOPE_CONTRACT_ENUM_IS_SIGNED((enum cabiscope_contract_enum_neg)CABISCOPE_CONTRACT_ENUM_NEG_ONE) == 1), "CABI Lens contract: signedness of enum_neg");
 _Static_assert((FLT_RADIX == 2), "CABI Lens contract: FLT_RADIX");
 
 /* float: ieee754-binary32 */

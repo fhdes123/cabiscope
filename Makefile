@@ -49,8 +49,8 @@ test: check
 
 sanitize:
 	$(MAKE) clean
-	$(MAKE) CFLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer" \
-		LDFLAGS="-fsanitize=address,undefined" check
+	$(MAKE) CFLAGS="-O1 -g -fsanitize=address,undefined,enum -fno-omit-frame-pointer" \
+		LDFLAGS="-fsanitize=address,undefined,enum" check
 
 install: cabiscope
 	install -d "$(DESTDIR)$(BINDIR)" "$(DESTDIR)$(MANDIR)"

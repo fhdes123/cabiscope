@@ -18,6 +18,9 @@ of the public interface.
 - CI installs the cross libc development headers explicitly; the compiler
   metapackages only recommend them, which broke cross-compilation under
   `--no-install-recommends`.
+- Enum signedness probing and the generated enum contract now use C11
+  `_Generic` on valid enumerators instead of converting an out-of-range value
+  to an enum type. The sanitizer target also enables `-fsanitize=enum`.
 
 ## 0.1.0 - 2026-12-21
 

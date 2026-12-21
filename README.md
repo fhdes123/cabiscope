@@ -109,7 +109,7 @@ cc -std=c11 app.c -o app
 The generated header checks, with `_Static_assert`:
 
 - sizes and alignments of all modeled types;
-- signedness of `char`, `wchar_t`, signed integer types and enum ranges;
+- signedness of `char`, `wchar_t`, signed integer types and enum compatible types;
 - `FLT_RADIX`, `FLT_*`, `DBL_*` and `LDBL_*` characteristics;
 - offsets, sizes and alignment of the two sample layouts;
 - `va_list` size/alignment, `_Atomic` sizes and lock-freedom macros.

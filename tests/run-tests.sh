@@ -110,6 +110,32 @@ if [ "$CHAR_SIGNED" = "true" ]; then
     grep -q 'signedness of char' "$TMP/negative.err"
 fi
 
+# Flipping the recorded enum_pos signedness must make the generated enum
+# assertion fail. This also exercises the _Generic enum check on the host.
+if sed -n '/^    "enum_pos": {/,/^    }/ s/.*"signed": \(true\).*/\1/p' \
+    "$TMP/p1.json" | grep -q true; then
+    ENUM_CURRENT=true
+    ENUM_WRONG=false
+else
+    ENUM_CURRENT=false
+    ENUM_WRONG=true
+fi
+sed "/^    \"enum_pos\": {/,/^    }/ s/\"signed\": $ENUM_CURRENT/\"signed\": $ENUM_WRONG/" \
+    "$TMP/p1.json" >"$TMP/bad-enum.json"
+./cabiscope emit "$TMP/bad-enum.json" >"$TMP/bad-enum-contract.h"
+cat >"$TMP/use_bad_enum.c" <<'EOF'
+#include "bad-enum-contract.h"
+int main(void)
+{
+    return 0;
+}
+EOF
+if "$CC" -std=c11 -I"$TMP" "$TMP/use_bad_enum.c" \
+    -o "$TMP/bad-enum-check" 2>"$TMP/bad-enum.err"; then
+    fail "contract header accepted the wrong enum_pos signedness"
+fi
+grep -q 'signedness of enum_pos' "$TMP/bad-enum.err"
+
 # Reading from stdin and the '-' alias.
 ./cabiscope emit - <"$TMP/p1.json" >"$TMP/contract-stdin.h"
 cmp "$TMP/contract.h" "$TMP/contract-stdin.h" || fail "stdin emit differs"
