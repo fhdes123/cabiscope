@@ -38,11 +38,17 @@ jobs:
       - name: Install cross compilers and QEMU user-mode
         run: |
           sudo apt-get update
+          # The gcc-*-linux-gnu metapackages only Recommend the cross libc
+          # headers, so --no-install-recommends would omit them.
           sudo apt-get install -y --no-install-recommends \
             qemu-user gcc-aarch64-linux-gnu gcc-powerpc64le-linux-gnu \
             gcc-powerpc64-linux-gnu gcc-s390x-linux-gnu \
             gcc-riscv64-linux-gnu gcc-sparc64-linux-gnu \
-            gcc-mips64-linux-gnuabi64
+            gcc-mips64-linux-gnuabi64 \
+            libc6-dev-arm64-cross libc6-dev-ppc64el-cross \
+            libc6-dev-ppc64-cross libc6-dev-s390x-cross \
+            libc6-dev-riscv64-cross libc6-dev-sparc64-cross \
+            libc6-dev-mips64-cross
       - name: Cross compile, run, emit and compile contracts
         run: scripts/cross-check.sh results/cross
       - name: Upload emulated matrix

@@ -121,7 +121,9 @@ grep -q 'No differences found' "$TMP/stdin-compare.txt"
 # Matrix output, both formats.
 ./cabiscope matrix "$TMP/p1.json" "$TMP/p2.json" >"$TMP/matrix.md"
 grep -q '^| Profile | Architecture |' "$TMP/matrix.md"
-grep -q 'x86_64' "$TMP/matrix.md"
+ARCH=$(sed -n 's/.*"architecture": "\([^"]*\)".*/\1/p' "$TMP/p1.json" | head -n 1)
+[ -n "$ARCH" ] || fail "architecture missing from profile"
+grep -Fq "| $ARCH |" "$TMP/matrix.md" || fail "matrix lacks architecture $ARCH"
 ./cabiscope matrix --format csv "$TMP/p1.json" >"$TMP/matrix.csv"
 head -n 1 "$TMP/matrix.csv" | grep -q '^"profile","architecture","os"'
 [ "$(wc -l <"$TMP/matrix.csv" | tr -d ' ')" = "2" ] || fail "CSV row count"

@@ -13,6 +13,11 @@ of the public interface.
   POSIX `open_memstream()`, fixing the macOS CI build.
 - Pinned the QEMU cross-check job to Ubuntu 24.04 so the documented package set
   remains installable.
+- The CLI self-test now reads the target architecture from the profile instead
+  of assuming x86_64, so the macOS arm64 runner is checked correctly.
+- CI installs the cross libc development headers explicitly; the compiler
+  metapackages only recommend them, which broke cross-compilation under
+  `--no-install-recommends`.
 
 ## 0.1.0 - 2026-12-21
 
